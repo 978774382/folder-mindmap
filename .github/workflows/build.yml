@@ -1,0 +1,28 @@
+name: build-windows
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: 生成图标
+        run: npx --yes @tauri-apps/cli@2 icon icon.svg
+      - name: 编译
+        run: npx --yes @tauri-apps/cli@2 build --no-bundle
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FolderMindMap-windows
+          path: src-tauri/target/release/folder-mindmap.exe
+          if-no-files-found: error

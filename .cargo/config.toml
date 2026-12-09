@@ -1,0 +1,3 @@
+# 静态链接 C 运行库，exe 拷到任何 Windows 电脑都能直接运行
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]
