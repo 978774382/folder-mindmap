@@ -3,8 +3,12 @@ name: build-windows
 on:
   push:
     branches: [main]
-    paths-ignore: ["**.md"]
+    tags: ["v*"]
+    paths-ignore: ["**.md", "docs/**"]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -27,3 +31,14 @@ jobs:
           name: FolderMindMap-windows
           path: src-tauri/target/release/folder-mindmap.exe
           if-no-files-found: error
+      # 推送 v 开头的标签（如 v1.0.0）时，自动发布 Release
+      - name: 发布 Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          $exe = "FolderMindMap-$env:TAG-windows-x64.exe"
+          Copy-Item src-tauri/target/release/folder-mindmap.exe $exe
+          gh release create $env:TAG $exe --title "文件夹思维导图 $env:TAG" --notes-file .github/release-notes.md
